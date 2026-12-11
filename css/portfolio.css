@@ -3,9 +3,9 @@
 @media(max-width:850px){.hero{grid-template-columns:1fr;padding-block:40px 18px;gap:12px}.drawing{max-width:640px;margin:auto}.intro{max-width:48ch}.feature,.cases,#about{gap:24px}.caption{font-size:.75rem}}@media(max-width:600px){header{height:64px}.brand{font-size:1rem}nav{font-size:.84rem}.hero{gap:4px}h1 br{display:none}h1 em:before{content:' '}.feature,.cases,#about{grid-template-columns:1fr}.sectionhead span{display:none}.example{border-left:none;border-top:1px solid var(--line);padding:20px 0 0}figcaption{flex-wrap:wrap}.caption{flex-basis:100%}.cases{margin-bottom:40px}#about{padding:32px 0}.hero .intro{margin:16px 0 20px}}
 @keyframes signal{0%{stroke-dashoffset:6;opacity:0}10%,85%{opacity:1}100%{stroke-dashoffset:-100;opacity:0}}
 .travel{opacity:0}
-#scene[data-active-layer=agent] [data-trace=agent] .travel,
-#scene[data-active-layer=fabric] [data-trace=fabric] .travel,
-#scene[data-active-layer=physical] [data-trace=physical] .travel{animation:signal 1.8s ease-out 1}
+#scene .travel{animation:signal 3s linear infinite paused}
+#scene.running .travel{animation-play-state:running}
+@media(prefers-reduced-motion:reduce){#motion{display:none}}
 #scene g{transition:opacity .25s}@media(prefers-reduced-motion:reduce){#scene .travel{animation:none!important}#scene g{transition:none}}
 
 h1{font-family:Inter,sans-serif;letter-spacing:-.07em}h1 em{font-style:italic;letter-spacing:-.055em}

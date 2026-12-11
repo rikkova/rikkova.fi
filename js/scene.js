@@ -104,28 +104,37 @@ for(const x of [-96,58]) {
 }
 trace('fabric',[[-75,-22,118],[-75,-64,118],[79,-64,118],[79,-22,118]],blue);
 for(const x of [-75,79]) trace('agent',[[x,-22,119],[x,-22,142],[0,-22,142],[0,-22,177]],glow);
-const agentBox = element('g', {id:'agent-box'});
-layers.agent.push(agentBox);
-drawingParent = agentBox;
-box(-23,-44,177,47,44,10,['#574978','#3a2f54','#b5a4de']);
-box(-15,-36,187,31,28,2,['#2e283b','#2f2841','#2c253c']);
-const [tx,ty]=project([0,-22,191]);
-element('text',{x:tx,y:ty+3,'text-anchor':'middle',fill:glow,'font-family':'monospace','font-weight':'bold','font-size':12,transform:'rotate(24 '+tx+' '+ty+')'}).textContent='NEA';
+const [ax,ay] = project([0,-22,177]);
+const brain = element('g',{transform:'translate('+ax+' '+(ay-18)+')'});
+layers.agent.push(brain);
+const halo = element('radialGradient',{id:'nea-halo'},brain);
+element('stop',{offset:0,'stop-color':'#976aff','stop-opacity':.55},halo);
+element('stop',{offset:1,'stop-color':'#976aff','stop-opacity':0},halo);
+element('circle',{r:50,fill:'url(#nea-halo)'},brain);
+element('ellipse',{cy:24,rx:23,ry:5,stroke:glow,opacity:.5,fill:'none'},brain);
+for(const side of [-1,1]) {
+  const half = element('g',{transform:'scale('+side+' 1)'},brain);
+  element('path',{d:'M2 -17 Q7 -29 18 -21 Q29 -21 30 -11 Q40 -5 34 5 Q35 14 25 15 Q17 25 8 17 L2 10Z',fill:'#352857',stroke:glow,'stroke-width':1.6},half);
+  element('path',{d:'M2 -17 L15 -11 18 -21 M15 -11 L30 -11 24 1 34 5 M24 1 L15 -11 7 -3 24 1 25 15 14 10 24 1 M7 -3 L14 10 8 17 M2 10 L14 10',fill:'none',stroke:'#aa8be8','stroke-width':1.15},half);
+  for(const [cx,cy] of [[15,-11],[24,1],[14,10],[7,-3],[30,-11],[25,15]]) {
+    element('circle',{cx,cy,r:2.4,fill:cy===1?blue:'#f4ecff'},half);
+  }
+}
+element('path',{d:'M0 -7 L5 0 0 9 -5 0Z',fill:'#fff'},brain);
 
 drawingParent = scene;
-label(615,52,[19,-23,186],'ENGINEERING AGENT','agent');
+label(655,52,[30,-22,192],'NEA · ENGINEERING AGENT','agent');
 label(48,142,[-91,-18,117],'ROUTED FABRIC','fabric');
 label(716,286,[102,22,trayHeight+1.5],'OVERHEAD FIBER','physical');
 const captions={agent:'Routing and traffic telemetry feed NEA.',fabric:'Two switches connect the rack rows.',physical:'Single-mode fiber follows the overhead trays into each rack.'};
 const compactDiagram = window.matchMedia('(max-width: 600px)');
 function fitDiagram() {
-  scene.setAttribute('viewBox', compactDiagram.matches ? '65 54 605 383' : '0 0 760 510');
+  scene.setAttribute('viewBox', compactDiagram.matches ? '65 32 605 405' : '0 0 760 510');
 }
 compactDiagram.addEventListener('change', fitDiagram);
 fitDiagram();
 
 function selectMode(mode) {
-  scene.dataset.activeLayer = mode;
   const physicalSelected = mode === 'physical';
   // Paint both tray runs over the switches at crossings in the physical view.
   site.insertBefore(trayAssembly, physicalSelected ? logicalOverlay.nextSibling : logicalOverlay);
@@ -139,6 +148,30 @@ function selectMode(mode) {
 }
 for(const button of document.querySelectorAll('[data-mode]')) button.addEventListener('click',()=>selectMode(button.dataset.mode));
 selectMode('agent');
+
+scene.querySelectorAll('.travel').forEach((marker, index) => {
+  marker.style.animationDelay = -(index * 1.15 % 3) + 's';
+});
+const motion = document.querySelector('#motion');
+let inView = !('IntersectionObserver' in window);
+let paused = false;
+function updateMotion() {
+  scene.classList.toggle('running', inView && !document.hidden && !paused);
+}
+if ('IntersectionObserver' in window) {
+  new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    updateMotion();
+  }).observe(scene);
+}
+document.addEventListener('visibilitychange', updateMotion);
+motion.addEventListener('click', () => {
+  paused = !paused;
+  motion.textContent = paused ? '▶' : 'Ⅱ';
+  motion.setAttribute('aria-label', paused ? 'Resume animation' : 'Pause animation');
+  updateMotion();
+});
+updateMotion();
 
 const caseButtons = document.querySelectorAll('[data-case]');
 for (const button of caseButtons) {
