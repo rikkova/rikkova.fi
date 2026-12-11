@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Case Study: Nutanix HCI Migration - Vaino Rikkonen</title>
+  <title>Case Study: Nutanix HCI Migration — Väinö Rikkonen</title>
   <meta name="description" content="Migrating a legacy Cisco UCS estate to Nutanix HCI for 1,000+ VMs: architecture, migration planning, network design, and service transition." />
   <link rel="canonical" href="https://rikkova.fi/work/nutanix-hci-migration.html" />
   <meta property="og:title" content="Case Study: Nutanix HCI Migration" />
@@ -15,11 +15,12 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Väinö Rikkonen — Infrastructure & Network Architect, Helsinki" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0d10'/%3E%3Ccircle cx='10' cy='10' r='3' fill='%2372e0a0'/%3E%3Ccircle cx='22' cy='10' r='3' fill='%2372e0a0'/%3E%3Ccircle cx='16' cy='22' r='3' fill='%2372e0a0'/%3E%3Cpath d='M10 10h12M10 10l6 12M22 10l-6 12' stroke='%2372e0a0' stroke-width='1.4' opacity='.55'/%3E%3C/svg%3E" />
-  <script src="../js/head.js"></script>
-  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0d10'/%3E%3Ccircle cx='10' cy='10' r='3' fill='%2373d4f4'/%3E%3Ccircle cx='22' cy='10' r='3' fill='%2373d4f4'/%3E%3Ccircle cx='16' cy='22' r='3' fill='%2373d4f4'/%3E%3Cpath d='M10 10h12M10 10l6 12M22 10l-6 12' stroke='%2373d4f4' stroke-width='1.4' opacity='.55'/%3E%3C/svg%3E" />
+  <script src="../js/head.js?v=20260919"></script>
+  <link rel="stylesheet" href="../css/style.css?v=20260919" />
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="header">
     <div class="container header-inner">
       <a class="brand" href="../index.html">Väinö Rikkonen</a>
@@ -27,45 +28,47 @@
         <div class="nav-links desktop-only">
           <a href="../index.html#who-am-i">About</a>
           <a href="../index.html#work">Work</a>
-          <a href="../index.html#expertise">Expertise</a>
           <a href="../index.html#how-i-work">How I work</a>
+          <a href="../index.html#expertise">Expertise</a>
           <a href="../index.html#contact">Contact</a>
         </div>
-        <button class="mobile-menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-nav">
+        <button class="mobile-menu-toggle" type="button" hidden aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-nav">
           <span class="hamburger-line"></span>
           <span class="hamburger-line"></span>
           <span class="hamburger-line"></span>
         </button>
-        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color mode">
+        <button class="theme-toggle" type="button" hidden data-theme-toggle aria-label="Switch color mode">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
       </nav>
     </div>
   </header>
 
-  <div class="mobile-nav-overlay" id="mobile-nav" aria-hidden="true">
+  <dialog class="mobile-nav-overlay" id="mobile-nav" aria-label="Navigation">
+    <div class="mobile-nav-top"><span>Väinö Rikkonen</span><button class="mobile-menu-close" type="button" aria-label="Close navigation" autofocus>Close <span aria-hidden="true">×</span></button></div>
     <div class="mobile-nav-content">
       <a href="../index.html#who-am-i" class="mobile-nav-link">About</a>
       <a href="../index.html#work" class="mobile-nav-link">Work</a>
-      <a href="../index.html#expertise" class="mobile-nav-link">Expertise</a>
       <a href="../index.html#how-i-work" class="mobile-nav-link">How I work</a>
+      <a href="../index.html#expertise" class="mobile-nav-link">Expertise</a>
       <a href="../index.html#contact" class="mobile-nav-link">Contact</a>
     </div>
-  </div>
+  </dialog>
 
-  <main id="main">
+  <main id="main" tabindex="-1">
     <article class="case-study">
       <div class="container">
         <a class="cs-back" href="../index.html#work">← All work</a>
 
         <span class="manifest-label"><span class="label-dot" aria-hidden="true"></span>Case Study · Platform</span>
         <h1>Nutanix HCI Migration</h1>
-        <p class="cs-lede">Transforming a legacy Cisco UCS estate into a modern Nutanix HCI platform: architecture, migration planning, network design, and service transition for 1,000+ virtual machines.</p>
-        <p class="cs-context">Context: Finnish enterprise platform estate; 1,000+ VMs moving from legacy blade infrastructure to hyperconverged capacity.</p>
-
-        <div class="cs-summary">
-          <p><strong>Summary:</strong> Technical Lead. Led the architecture and migration planning for a Cisco UCS to Nutanix HCI transformation, aligning compute, storage, network, capacity, and operational transition work so the platform could be migrated without turning the infrastructure team into the bottleneck.</p>
-        </div>
+        <p class="cs-lede">Transforming a legacy Cisco UCS estate into a Nutanix HCI platform: architecture, migration planning, network design, and service transition for 1,000+ virtual machines.</p>
+        <dl class="cs-overview">
+          <div><dt>Role</dt><dd>Technical Lead</dd></div>
+          <div><dt>Scope</dt><dd>1,000+ VMs in migration scope</dd></div>
+          <div><dt>Status</dt><dd>Architecture &amp; migration planning</dd></div>
+          <div><dt>Deliverables</dt><dd>Capacity, network design, and service transition</dd></div>
+        </dl>
 
         <div class="cs-meta">
           <span class="domain-tag">Nutanix</span>
@@ -107,9 +110,9 @@
         </div>
 
         <h2>Implementation</h2>
-        <p>Planned as dependency-aware migration waves: workload inventory and ownership mapping first, target capacity and network integration next, then pilot migrations before broader service groups moved. Each wave includes validation of application reachability, backup posture, monitoring, and operational ownership before the next set is approved.</p>
+        <p>The plan sequences workload inventory and ownership mapping first, target capacity and network integration next, then pilot migrations before broader service groups move. Each wave requires validation of application reachability, backup posture, monitoring, and operational ownership before the next set is approved.</p>
 
-        <h2>Results</h2>
+        <h2>Architecture deliverables</h2>
         <ul>
           <li>Target HCI architecture and migration approach defined for a 1,000+ VM estate</li>
           <li>Legacy UCS replacement shaped around capacity, failure domains, and service transition instead of one-for-one hardware refresh</li>
@@ -117,7 +120,7 @@
           <li>Operational model clarified for monitoring, backups, maintenance, and day-two platform ownership</li>
         </ul>
 
-        <h2>Lessons learned</h2>
+        <h2>Design principle</h2>
         <p>Platform migrations fail when they are treated as storage-and-compute-only work. The successful path is inventory, dependencies, network reachability, capacity, and operational ownership in one plan. The VM move is the visible part; the service transition around it is the architecture.</p>
 
         <h2>Technical notes</h2>
@@ -128,7 +131,7 @@
           <li>Execution model: pilot first, then dependency-aware migration waves with validation gates</li>
         </ul>
 
-        <p class="cs-cta"><a class="btn btn-primary" href="../index.html#contact">Discuss a role or project →</a></p>
+        <p class="cs-cta"><a class="btn btn-primary" href="../index.html#contact">Discuss a role or project →</a><a class="text-link" href="./vxlan-evpn-migration.html">Next case study <span aria-hidden="true">→</span></a></p>
       </div>
     </article>
   </main>
@@ -136,6 +139,6 @@
   <footer class="footer">
     <div class="container">© 2026 Väinö Rikkonen · Helsinki</div>
   </footer>
-  <script defer src="../js/main.js"></script>
+  <script defer src="../js/main.js?v=20260919"></script>
 </body>
 </html>

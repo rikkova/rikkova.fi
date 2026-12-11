@@ -1,81 +1,52 @@
 (function () {
-  // Progressive enhancement flag — CSS targets .js-enabled .reveal to avoid
-  // content hidden when JS is blocked or slow
-  document.documentElement.classList.add('js-enabled');
-
-  // Theme toggle
-  const toggle = document.querySelector('[data-theme-toggle]');
   const root = document.documentElement;
-  const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  let current = localStorage.getItem('theme') || (systemPrefersDark ? 'dark' : 'light');
-
-  function renderIcon(theme) {
-    if (!toggle) return;
-    toggle.innerHTML = theme === 'dark'
-      ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path></svg>'
-      : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
-    toggle.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+  const themeToggle = document.querySelector('[data-theme-toggle]');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function updateThemeButton() {
+    const dark = root.dataset.theme !== 'light';
+    themeToggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+    themeToggle.innerHTML = dark
+      ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>'
+      : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20.5 13A8.5 8.5 0 0 1 11 3.5 8.5 8.5 0 1 0 20.5 13Z"/></svg>';
   }
-
-  root.setAttribute('data-theme', current);
-  renderIcon(current);
-
-  if (toggle) {
-    toggle.addEventListener('click', () => {
-      current = current === 'dark' ? 'light' : 'dark';
-      root.setAttribute('data-theme', current);
-      localStorage.setItem('theme', current);
-      renderIcon(current);
+  if (themeToggle) {
+    themeToggle.hidden = false;
+    updateThemeButton();
+    themeToggle.addEventListener('click', () => {
+      root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+      updateThemeButton();
+      try { localStorage.setItem('theme', root.dataset.theme); } catch (_) { /* Optional persistence. */ }
     });
   }
 
-  // Mobile navigation
-  const mobileToggle = document.querySelector('.mobile-menu-toggle');
-  const mobileNav = document.getElementById('mobile-nav');
-
-  if (mobileToggle && mobileNav) {
-    const focusableSelector = 'a[href], button:not([disabled])';
-
-    function setMobileNav(open) {
-      mobileNav.classList.toggle('active', open);
-      mobileNav.setAttribute('aria-hidden', String(!open));
-      mobileToggle.setAttribute('aria-expanded', String(open));
-      mobileToggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
-      document.body.style.overflow = open ? 'hidden' : '';
-
-      if (open) {
-        const firstLink = mobileNav.querySelector('.mobile-nav-link');
-        if (firstLink) firstLink.focus();
-      } else {
-        mobileToggle.focus();
-      }
+  const menu = document.querySelector('#mobile-nav');
+  const menuToggle = document.querySelector('.mobile-menu-toggle');
+  const menuClose = document.querySelector('.mobile-menu-close');
+  const desktop = window.matchMedia('(min-width: 821px)');
+  if (menu && menuToggle && menuClose && typeof menu.showModal === 'function') {
+    const header = document.querySelector('.header');
+    let previousOverflow = '';
+    function closeMenu(restoreFocus = true) {
+      if (!menu.open) return;
+      menu.close();
+      document.body.style.overflow = previousOverflow;
+      menuToggle.setAttribute('aria-expanded', 'false');
+      if (restoreFocus && !desktop.matches) menuToggle.focus();
     }
-
-    mobileToggle.addEventListener('click', () => {
-      setMobileNav(!mobileNav.classList.contains('active'));
+    menuToggle.addEventListener('click', () => {
+      previousOverflow = document.body.style.overflow;
+      menu.showModal();
+      document.body.style.overflow = 'hidden';
+      menuToggle.setAttribute('aria-expanded', 'true');
+      menuClose.focus();
     });
-
-    mobileNav.querySelectorAll('.mobile-nav-link').forEach(link => {
-      link.addEventListener('click', () => {
-        setMobileNav(false);
-      });
-    });
-
-    document.addEventListener('keydown', event => {
-      if (!mobileNav.classList.contains('active')) return;
-
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        setMobileNav(false);
-        return;
-      }
-
+    menuClose.addEventListener('click', () => closeMenu());
+    menu.addEventListener('cancel', event => { event.preventDefault(); closeMenu(); });
+    menu.addEventListener('keydown', event => {
       if (event.key !== 'Tab') return;
-
-      const focusable = [mobileToggle, ...mobileNav.querySelectorAll(focusableSelector)];
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-
+      const controls = [...menu.querySelectorAll('button, a[href]')];
+      const first = controls[0];
+      const last = controls[controls.length - 1];
       if (event.shiftKey && document.activeElement === first) {
         event.preventDefault();
         last.focus();
@@ -84,95 +55,95 @@
         first.focus();
       }
     });
-  }
-
-  // Native scroll reveals. If IntersectionObserver is unavailable, show content.
-  const revealElements = document.querySelectorAll('.reveal');
-  if ('IntersectionObserver' in window && revealElements.length > 0) {
-    const revealObserver = new IntersectionObserver((entries, observer) => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add('is-visible');
-        observer.unobserve(entry.target);
-      });
-    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.08 });
-
-    revealElements.forEach(el => revealObserver.observe(el));
-  } else {
-    document.documentElement.classList.remove('js-enabled');
-  }
-
-  const sectionNavLinks = Array.from(document.querySelectorAll('.nav-links a[href^="#"]'));
-  const navTargets = sectionNavLinks
-    .map(link => document.querySelector(link.getAttribute('href')))
-    .filter(Boolean);
-
-  if ('IntersectionObserver' in window && sectionNavLinks.length > 0 && navTargets.length > 0) {
-    const setActiveNav = id => {
-      sectionNavLinks.forEach(link => {
-        if (link.getAttribute('href') === '#' + id) {
-          link.setAttribute('aria-current', 'page');
-        } else {
-          link.removeAttribute('aria-current');
+    menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+      closeMenu(false);
+      const href = link.getAttribute('href');
+      if (href.startsWith('#')) {
+        const target = document.getElementById(href.slice(1));
+        if (target) {
+          target.setAttribute('tabindex', '-1');
+          target.focus({ preventScroll: true });
         }
-      });
-    };
-
-    const activeObserver = new IntersectionObserver(entries => {
-      const visible = entries
-        .filter(entry => entry.isIntersecting)
-        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-
-      if (visible) setActiveNav(visible.target.id);
-    }, { rootMargin: '-30% 0px -55% 0px', threshold: [0.08, 0.2, 0.4] });
-
-    navTargets.forEach(section => activeObserver.observe(section));
-  }
-
-  // Back-to-top: visible only after ~80% of a viewport of scroll
-  const backToTop = document.querySelector('.back-to-top');
-  if (backToTop) {
-    let ticking = false;
-    function updateBackToTop() {
-      backToTop.classList.toggle('visible', window.scrollY > window.innerHeight * 0.8);
-      ticking = false;
-    }
-    window.addEventListener('scroll', () => {
-      if (!ticking) { requestAnimationFrame(updateBackToTop); ticking = true; }
-    }, { passive: true });
-    updateBackToTop();
-  }
-
-  // Copy-to-clipboard: contact section email
-  document.querySelectorAll('#contact .ctc-copy').forEach(function(btn) {
-    btn.addEventListener('click', function() {
-      var text = btn.dataset.copy;
-      var label = btn.querySelector('.ctc-copy-text');
-      function confirm() {
-        label.textContent = 'copied';
-        btn.classList.add('is-copied');
-        setTimeout(function() {
-          label.textContent = 'copy';
-          btn.classList.remove('is-copied');
-        }, 2000);
       }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(confirm).catch(function() {
-          fallbackCopy(text); confirm();
-        });
-      } else {
-        fallbackCopy(text); confirm();
+    }));
+    desktop.addEventListener('change', () => {
+      if (desktop.matches && menu.open) {
+        closeMenu(false);
+        header.querySelector('.brand').focus({ preventScroll: true });
       }
     });
-  });
-
-  function fallbackCopy(text) {
-    var ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
-    document.body.appendChild(ta);
-    ta.select();
-    try { document.execCommand('copy'); } catch (e) { /* silent */ }
-    document.body.removeChild(ta);
+    menuToggle.hidden = false;
+    header.classList.add('nav-ready');
   }
+
+  // Never hide content in CSS: entrance motion runs only after initialization.
+  if ('IntersectionObserver' in window && !reducedMotion.matches) {
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        observer.unobserve(entry.target);
+        if (!reducedMotion.matches && entry.target.animate) {
+          entry.target.animate([
+            { opacity: 0.75, transform: 'translateY(8px)' },
+            { opacity: 1, transform: 'translateY(0)' }
+          ], { duration: 300, easing: 'cubic-bezier(.2,.7,.3,1)' });
+        }
+      });
+    }, { threshold: 0 });
+    document.querySelectorAll('.reveal').forEach(el => { if (!el.closest('.hero')) observer.observe(el); });
+    reducedMotion.addEventListener('change', () => {
+      if (reducedMotion.matches) document.getAnimations().forEach(animation => animation.cancel());
+    });
+  }
+
+  const navLinks = [...document.querySelectorAll('.nav-links a[href^="#"]')];
+  const sections = navLinks.map(link => document.getElementById(link.hash.slice(1)));
+  const topLink = document.querySelector('.back-to-top');
+  let scrollFrame = false;
+  function updateScrollState() {
+    scrollFrame = false;
+    const reference = window.scrollY + (document.querySelector('.header')?.offsetHeight || 72) + 120;
+    let current = -1;
+    sections.forEach((section, index) => { if (section && section.offsetTop <= reference) current = index; });
+    if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 8) current = sections.length - 1;
+    navLinks.forEach((link, index) => {
+      if (index === current) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+    if (topLink) topLink.classList.toggle('visible', window.scrollY > window.innerHeight);
+  }
+  function scheduleScrollState() {
+    if (!scrollFrame) { scrollFrame = true; requestAnimationFrame(updateScrollState); }
+  }
+  window.addEventListener('scroll', scheduleScrollState, { passive: true });
+  window.addEventListener('resize', scheduleScrollState);
+  window.addEventListener('pageshow', updateScrollState);
+  updateScrollState();
+
+  document.querySelectorAll('.ctc-copy').forEach(button => {
+    button.hidden = false;
+    let timer;
+    button.addEventListener('click', async () => {
+      const status = document.getElementById('copy-status');
+      const label = button.querySelector('.ctc-copy-text');
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy);
+        copied = true;
+      } catch (_) {
+        const field = document.createElement('textarea');
+        field.value = button.dataset.copy;
+        field.className = 'clipboard-fallback';
+        document.body.appendChild(field);
+        field.select();
+        try { copied = document.execCommand('copy'); } catch (_) { /* Report failure below. */ }
+        field.remove();
+        button.focus({ preventScroll: true });
+      }
+      label.textContent = copied ? 'Copied' : 'Try again';
+      if (status) status.textContent = copied ? 'Email address copied.' : 'Could not copy. Select the email address to copy it manually.';
+      clearTimeout(timer);
+      timer = setTimeout(() => { label.textContent = 'Copy'; }, 2500);
+    });
+  });
 })();

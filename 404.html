@@ -5,61 +5,62 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Page not found - Väinö Rikkonen</title>
   <meta name="robots" content="noindex" />
-  <script src="./js/head.js"></script>
-  <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/SpaceGrotesk-Bold.woff2" crossorigin />
-  <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/Inter-Regular.woff2" crossorigin />
-  <link rel="stylesheet" href="./css/style.css" />
+  <script src="/js/head.js?v=20260919"></script>
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/SpaceGrotesk-Bold.woff2" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/Inter-Regular.woff2" crossorigin />
+  <link rel="stylesheet" href="/css/style.css?v=20260919" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="header">
     <div class="container header-inner">
-      <a href="./" class="brand" aria-label="Väinö Rikkonen home">
+      <a href="/" class="brand" aria-label="Väinö Rikkonen home">
         <span>Väinö Rikkonen</span>
       </a>
 
       <nav class="nav" aria-label="Primary navigation">
         <div class="nav-links desktop-only">
-          <a href="./#who-am-i">About</a>
-          <a href="./#work">Work</a>
-          <a href="./#expertise">Expertise</a>
-          <a href="./#how-i-work">How I work</a>
-          <a href="./#contact">Contact</a>
+          <a href="/#who-am-i">About</a>
+          <a href="/#work">Work</a>
+          <a href="/#how-i-work">How I work</a>
+          <a href="/#expertise">Expertise</a>
+          <a href="/#contact">Contact</a>
         </div>
 
-        <button class="mobile-menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-nav">
+        <button class="mobile-menu-toggle" type="button" hidden aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-nav">
           <span class="hamburger-line"></span>
           <span class="hamburger-line"></span>
           <span class="hamburger-line"></span>
         </button>
 
-        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color mode">
+        <button class="theme-toggle" type="button" hidden data-theme-toggle aria-label="Switch color mode">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
       </nav>
     </div>
   </header>
 
-  <div class="mobile-nav-overlay" id="mobile-nav" aria-hidden="true">
+  <dialog class="mobile-nav-overlay" id="mobile-nav" aria-label="Navigation">
+    <div class="mobile-nav-top"><span>Väinö Rikkonen</span><button class="mobile-menu-close" type="button" aria-label="Close navigation" autofocus>Close <span aria-hidden="true">×</span></button></div>
     <div class="mobile-nav-content">
-      <a href="./#who-am-i" class="mobile-nav-link">About</a>
-      <a href="./#work" class="mobile-nav-link">Work</a>
-      <a href="./#expertise" class="mobile-nav-link">Expertise</a>
-      <a href="./#how-i-work" class="mobile-nav-link">How I work</a>
-      <a href="./#contact" class="mobile-nav-link">Contact</a>
+      <a href="/#who-am-i" class="mobile-nav-link">About</a>
+      <a href="/#work" class="mobile-nav-link">Work</a>
+      <a href="/#how-i-work" class="mobile-nav-link">How I work</a>
+      <a href="/#expertise" class="mobile-nav-link">Expertise</a>
+      <a href="/#contact" class="mobile-nav-link">Contact</a>
     </div>
-  </div>
+  </dialog>
 
-  <main id="main">
+  <main id="main" tabindex="-1">
     <section class="not-found">
       <div class="container reveal">
         <p class="hero-kicker">404 / page not found</p>
         <h1>No route to this page.</h1>
         <p>The page may have moved, or the link points to something that is no longer published.</p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="./">Return home</a>
-          <a class="btn btn-secondary" href="./#work">View selected work</a>
+          <a class="btn btn-primary" href="/">Return home</a>
+          <a class="btn btn-secondary" href="/#work">View selected work</a>
         </div>
       </div>
     </section>
@@ -69,6 +70,6 @@
     <div class="container">&copy; 2026 Väinö Rikkonen · Helsinki</div>
   </footer>
 
-  <script defer src="./js/main.js"></script>
+  <script defer src="/js/main.js?v=20260919"></script>
 </body>
 </html>
