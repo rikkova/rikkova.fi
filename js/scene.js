@@ -118,9 +118,9 @@ element('path',{d:'M0 -7 L5 0 0 9 -5 0Z',fill:'#fff'},brain);
 drawingParent = scene;
 label(655,52,[30,-22,192],'NEA · ENGINEERING AGENT','agent');
 label(48,142,[-115,39,75],'ROUTED FABRIC','fabric');
-label(716,286,[102,22,trayHeight+1.5],'OVERHEAD FIBER','physical');
-const captions={agent:'NEA receives telemetry from all eight racks.',fabric:'Each rack houses a switch in its top unit.',physical:'Overhead trays carry fiber to each rack.'};
-const compactDiagram = window.matchMedia('(max-width: 600px)');
+label(724,162,[109,-50,trayHeight+1.5],'OVERHEAD FIBER','physical');
+const captions={agent:'All eight racks send telemetry to NEA.',fabric:'Each rack has a top-of-rack switch.',physical:'Fiber runs overhead to every rack.'};
+const compactDiagram = window.matchMedia('(max-width: 680px), (min-width: 851px) and (max-width: 1120px)');
 function fitDiagram() {
   scene.setAttribute('viewBox', compactDiagram.matches ? '65 32 605 405' : '0 0 760 510');
 }
@@ -133,7 +133,7 @@ function selectMode(mode) {
   site.insertBefore(trayAssembly, physicalSelected ? logicalOverlay.nextSibling : logicalOverlay);
   logicalOverlay.setAttribute('opacity', physicalSelected ? '.62' : '1');
   for(const [name,items] of Object.entries(layers)) {
-    layerLabels[name].setAttribute('opacity', name === mode ? '1' : '.32');
+    layerLabels[name].setAttribute('opacity', name === mode ? '1' : '.68');
     for(const item of items) item.setAttribute('opacity',name===mode?'1':'.16');
   }
   for(const button of document.querySelectorAll('[data-mode]')) button.setAttribute('aria-pressed',String(button.dataset.mode===mode));
@@ -160,7 +160,7 @@ if ('IntersectionObserver' in window) {
 document.addEventListener('visibilitychange', updateMotion);
 motion.addEventListener('click', () => {
   paused = !paused;
-  motion.textContent = paused ? '▶' : 'Ⅱ';
+  motion.querySelector('path').setAttribute('d', paused ? 'M3 1L15 8 3 15Z' : 'M3 2h3v12H3zm7 0h3v12h-3z');
   motion.setAttribute('aria-label', paused ? 'Resume animation' : 'Pause animation');
   updateMotion();
 });
