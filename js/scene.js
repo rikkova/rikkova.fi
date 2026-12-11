@@ -36,11 +36,14 @@ function trace(mode,vertices,color) {
 function rack(x,y) {
   box(x-2,y-2,4,43,43,4,['#262230','#14111c','#514c5e']);
   box(x,y,8,39,39,72,['#282432','#1d1927','#676371']);
-  for(let z=12;z<76;z+=6) {
+  for(let z=12;z<69;z+=6) {
     line([[x+3,y+39,z],[x+36,y+39,z]],'#8a8694',.85);
     line([[x+5,y+39,z+2],[x+17,y+39,z+2]],'#0d0b11',2);
     line([[x+30,y+39,z+2],[x+32,y+39,z+2]],glow,1.2);
   }
+  // Recess the switch face into the top rack unit.
+  face([[x+1,y+39,71],[x+38,y+39,71],[x+38,y+39,79],[x+1,y+39,79]],'#15323c',blue);
+  for(let i=4;i<=34;i+=4) line([[x+i,y+39,75],[x+i+1.6,y+39,75]],blue,1.8);
   for(let t=5;t<35;t+=4) line([[x+39,y+t,13],[x+39,y+t,73]],'#3c3747',.8);
   for(let t=5;t<35;t+=4) line([[x+t,y+6,80.3],[x+t,y+31,80.3]],'#3c364a',1);
 }
@@ -63,10 +66,8 @@ for(let y=-119;y<122;y+=13) line([[-148,y,-2],[149,y,-2]],'#4e4959',.55);
 
 const positions=[[-122,-68],[-68,-68],[-122,0],[-68,0],[35,-68],[89,-68],[35,0],[89,0]];
 positions.sort((a,b)=>a[0]+a[1]-b[0]-b[1]).forEach(([x,y])=>rack(x,y));
-// One switch per rack pair. Both views use the same unordered pairs.
-const switches = [[-75,-50],[79,-50],[-75,18],[79,18]];
-const links = switches.flatMap((a,i)=>switches.slice(i+1).map(b=>[a,b]));
-const trayHeight = 132;
+const switches = positions.map(([x,y])=>[x+20,y+18]);
+const trayHeight = 115;
 const trayAssembly = element('g', {id:'tray-assembly'});
 drawingParent = trayAssembly;
 function overheadTray(start,end,fixed,cross=false) {
@@ -77,34 +78,24 @@ function overheadTray(start,end,fixed,cross=false) {
   for(let t=start;t<=end;t+=8) line([point(t,-5),point(t,5)],'#d4ac38',.8,tray);
 }
 for(const y of [-50,18]) overheadTray(-110,117,y);
-for(const x of [-75,2,79]) overheadTray(-50,18,x,true);
-const fiber='#ffe449';
-const h=trayHeight+1.5;
-for(const [[x,y],[u,v]] of links) {
-  // Diagonal links share the middle tray in separate lanes.
-  const diagonal=x!==u && y!==v;
-  const lane=diagonal ? Math.sign(u-x)*3 : 0;
-  const bends=diagonal ? [[2+lane,y+lane,h],[2+lane,v+lane,h]] : [];
-  trace('physical',[[x,y,118],[x,y+lane,h],...bends,[u,v+lane,h],[u,v,118]],fiber);
-}
+overheadTray(-50,18,2,true);
 const logicalOverlay = element('g', {id:'logical-overlay'},site);
-drawingParent = logicalOverlay;
-for(const [x,y] of switches) {
-  for(const dx of [-27,27]) {
-    const rackTop=[x+dx,y,81];
-    trace('fabric',[rackTop,[x+dx,y,96],[x+dx/2,y,110]],blue);
-    drawingParent=trayAssembly;
-    trace('physical',[rackTop,[x+dx,y-3,h],[x+dx/2,y-3,h],[x+dx/2,y,118]],fiber);
-    drawingParent=logicalOverlay;
+// Bundle parallel runs by row so each rack needs only one visible drop.
+for(const [mode,height,color,parent] of [
+  ['physical',trayHeight+1.5,'#ffe449',trayAssembly],
+  ['fabric',89,blue,logicalOverlay]
+]) {
+  drawingParent=parent;
+  for(const y of [-50,18]) trace(mode,[[-102,y,height],[109,y,height]],color);
+  trace(mode,[[2,-50,height],[2,18,height]],color);
+  for(const [x,y] of switches) {
+    const end=mode==='fabric' ? [[x,y+21,81],[x,y+21,75]] : [];
+    trace(mode,[[x,y,height],[x,y,81],...end],color);
   }
 }
-for(const [[x,y],[u,v]] of links) {
-  trace('fabric',[[x,y,118],[u,v,118]],blue);
-}
+drawingParent=logicalOverlay;
 for(const [x,y] of switches) {
-  box(x-17,y-11,110,34,22,8,['#3b344d','#252032','#756e85']);
-  for(let i=-13;i<=13;i+=5) line([[x+i,y+11,113],[x+i+2,y+11,113]],blue,1.3);
-  trace('agent',[[x,y,119],[x,y,137],[0,-22,146],[0,-22,177]],glow);
+  trace('agent',[[x,y,81],[x,y,131],[0,y,131],[0,-22,131],[0,-22,177]],glow);
 }
 const [ax,ay] = project([0,-22,177]);
 const brain = element('g',{transform:'translate('+ax+' '+(ay-18)+')'});
@@ -126,9 +117,9 @@ element('path',{d:'M0 -7 L5 0 0 9 -5 0Z',fill:'#fff'},brain);
 
 drawingParent = scene;
 label(655,52,[30,-22,192],'NEA · ENGINEERING AGENT','agent');
-label(48,142,[-91,18,117],'ROUTED FABRIC','fabric');
+label(48,142,[-115,39,75],'ROUTED FABRIC','fabric');
 label(716,286,[102,22,trayHeight+1.5],'OVERHEAD FIBER','physical');
-const captions={agent:'Routing and traffic telemetry feed NEA.',fabric:'Each switch connects directly to the other three.',physical:'Six fiber links form the mesh above eight racks.'};
+const captions={agent:'NEA receives telemetry from all eight racks.',fabric:'Each rack houses a switch in its top unit.',physical:'Overhead trays carry fiber to each rack.'};
 const compactDiagram = window.matchMedia('(max-width: 600px)');
 function fitDiagram() {
   scene.setAttribute('viewBox', compactDiagram.matches ? '65 32 605 405' : '0 0 760 510');
@@ -143,7 +134,7 @@ function selectMode(mode) {
   logicalOverlay.setAttribute('opacity', physicalSelected ? '.62' : '1');
   for(const [name,items] of Object.entries(layers)) {
     layerLabels[name].setAttribute('opacity', name === mode ? '1' : '.32');
-    for(const item of items) item.setAttribute('opacity',name===mode?'1':physicalSelected?'.75':'.32');
+    for(const item of items) item.setAttribute('opacity',name===mode?'1':'.16');
   }
   for(const button of document.querySelectorAll('[data-mode]')) button.setAttribute('aria-pressed',String(button.dataset.mode===mode));
   document.querySelector('#caption').textContent=captions[mode];
